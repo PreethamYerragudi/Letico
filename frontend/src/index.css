@@ -1,0 +1,73 @@
+:root {
+  --red: #e5122a;
+  --red-bright: #ff2d47;
+  --red-deep: #7a0012;
+  --white: #ffffff;
+  --off-white: #f3eef0;
+  --ink: #050507;
+  --panel: #0c0c10;
+  --panel-2: #121217;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-red: rgba(229, 18, 42, 0.4);
+  --text: #c7c5cc;
+  --text-dim: #837f8a;
+  --text-h: #ffffff;
+  --glow: 0 0 40px rgba(229, 18, 42, 0.35);
+
+  --sans:
+    'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading:
+    'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  font: 17px/1.5 var(--sans);
+  letter-spacing: 0.1px;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--ink);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--heading);
+  color: var(--text-h);
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: var(--sans);
+}
