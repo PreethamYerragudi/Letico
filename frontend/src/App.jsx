@@ -1,421 +1,58 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import './App.css'
 
-const NAV_LINKS = [
-  { label: 'Platform', href: '#platform' },
-  { label: 'Features', href: '#features' },
-  { label: 'Stats', href: '#stats' },
-  { label: 'About', href: '#about' },
+const sports = [
+  { name: 'Football', icon: '⚽', format: '5-a-side · Outdoors', team: 'The Sunday Club', time: 'Sunday mornings', color: 'green' },
+  { name: 'Basketball', icon: '🏀', format: '3-on-3 · Indoor & outdoor', team: 'After Hours Hoopers', time: 'Weekday evenings', color: 'orange' },
+  { name: 'Tennis', icon: '🎾', format: 'Singles & doubles', team: 'Baseline Social', time: 'Saturday mornings', color: 'yellow' },
+  { name: 'Cricket', icon: '🏏', format: 'Casual games & club teams', team: 'Weekend XI', time: 'Weekend afternoons', color: 'green' },
+  { name: 'Volleyball', icon: '🏐', format: 'Indoor & beach', team: 'Good Vibes Volleyball', time: 'Thursday evenings', color: 'orange' },
+  { name: 'Running', icon: '👟', format: 'Social runs · All paces', team: 'The Easy Miles Club', time: 'Saturday mornings', color: 'yellow' },
 ]
-
-const TICKER_ITEMS = [
-  'SR 148.2 ▲',
-  'SCOUT GRADE A+',
-  'xWKTS 3.4',
-  'ECON 4.92 ▼',
-  '2.4M DATA POINTS',
-  'AVG 38.6 ▲',
-  '62 TEAMS LIVE',
-  'MATCHUP WIN% 71',
-  'BOWLING SPEED 87mph',
-  'FIELD IMPACT +9',
-]
-
-const STATS = [
-  { label: 'Players Scouted', value: 8400, suffix: '+' },
-  { label: 'Matches Analyzed', value: 1250, suffix: '+' },
-  { label: 'Data Points Tracked', value: 2.4, suffix: 'M', decimals: 1 },
-  { label: 'Teams Onboarded', value: 62, suffix: '+' },
-]
-
-const FEATURES = [
-  {
-    icon: IconCrosshair,
-    title: 'Scouting Radar',
-    desc: 'Surface high-upside talent across every league before your rivals do, ranked by projected impact.',
-  },
-  {
-    icon: IconBarChart,
-    title: 'Performance Analytics',
-    desc: 'Batting, bowling, and fielding metrics broken down into trends that actually explain form.',
-  },
-  {
-    icon: IconTrending,
-    title: 'Predictive Insights',
-    desc: 'Machine-learned projections for matchups, conditions, and player trajectories, updated live.',
-  },
-  {
-    icon: IconFilm,
-    title: 'Video Breakdown',
-    desc: 'Frame-by-frame technique review synced to ball-tracking data for coaches and analysts.',
-  },
-  {
-    icon: IconLayers,
-    title: 'Team Builder',
-    desc: 'Simulate lineups and stress-test them against real opposition data before the toss.',
-  },
-  {
-    icon: IconPulse,
-    title: 'Live Match Tracking',
-    desc: 'Ball-by-ball ingestion with instant alerts when the numbers move in your favor.',
-  },
-]
-
-function useOnScreen(options) {
-  const ref = useRef(null)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return undefined
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true)
-        observer.disconnect()
-      }
-    }, options)
-    observer.observe(el)
-    return () => observer.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return [ref, visible]
-}
-
-function Reveal({ children, className = '', delay = 0 }) {
-  const [ref, visible] = useOnScreen({ threshold: 0.15 })
-  return (
-    <div
-      ref={ref}
-      className={`reveal ${visible ? 'is-visible' : ''} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  )
-}
-
-function StatCounter({ value, decimals = 0, suffix = '', label }) {
-  const [ref, visible] = useOnScreen({ threshold: 0.4 })
-  const [display, setDisplay] = useState(0)
-
-  useEffect(() => {
-    if (!visible) return undefined
-    const duration = 1600
-    const start = performance.now()
-    let frame
-
-    const tick = (now) => {
-      const progress = Math.min((now - start) / duration, 1)
-      const eased = 1 - (1 - progress) ** 3
-      setDisplay(value * eased)
-      if (progress < 1) frame = requestAnimationFrame(tick)
-    }
-
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [visible, value])
-
-  return (
-    <div className="stat" ref={ref}>
-      <div className="stat-value">
-        {display.toFixed(decimals)}
-        <span className="stat-suffix">{suffix}</span>
-      </div>
-      <div className="stat-label">{label}</div>
-    </div>
-  )
-}
-
-function IconCrosshair() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="12" cy="12" r="2.4" />
-      <path strokeLinecap="round" d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+const Arrow = () => <span aria-hidden="true">↗</span>
+function Brand() { return <a className="brand" href="#top" aria-label="Letico home"><span className="brand-mark" aria-hidden="true">l<span>↗</span></span>letico<span className="brand-period">.</span></a> }
+function Court() {
+  return <div className="court-scene" aria-label="Illustration of a local sports court with players">
+    <div className="scene-heading"><span className="live-dot" /> GOOD GAMES. BETTER COMPANY.</div>
+    <svg className="court" viewBox="0 0 580 500" role="img" aria-label="A green court with colorful player markers">
+      <defs><pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".6" fill="#fff" opacity=".12" /></pattern><filter id="shadow"><feDropShadow dx="0" dy="7" stdDeviation="5" floodOpacity=".18" /></filter></defs>
+      <rect width="580" height="500" fill="#d9e4c9" />
+      <path d="M0 65L580 440M0 120L580 495M110 0L580 305" stroke="#c1d0ad" strokeWidth="1" />
+      <g transform="translate(290 257) rotate(-22)">
+        <rect x="-201" y="-153" width="402" height="306" rx="6" fill="#386449" />
+        <rect x="-180" y="-132" width="360" height="264" rx="2" fill="#527e59" stroke="#e5ead6" strokeWidth="2" />
+        <path d="M0-132V132M-180-86H-108V86H-180M180-86H108V86H180M-180-42H-151V42H-180M180-42H151V42H180" fill="none" stroke="#e5ead6" strokeWidth="2" />
+        <circle r="47" fill="none" stroke="#e5ead6" strokeWidth="2" /><circle r="3" fill="#e5ead6" />
+        <rect x="-201" y="-153" width="402" height="306" fill="url(#grain)" />
+        {[[-120,-45,'#eedb95'],[-62,66,'#eedb95'],[35,-79,'#eedb95'],[115,45,'#f1976d'],[26,47,'#f1976d'],[102,-65,'#f1976d']].map(([x,y,c],i)=><g key={i} transform={`translate(${x} ${y})`} filter="url(#shadow)"><circle r="17" fill={c} /><circle cy="-3" r="6" fill="#294835" /><path d="M-8 9Q0 0 8 9" stroke="#294835" strokeWidth="4" fill="none" strokeLinecap="round" /></g>)}
+        <circle cx="-5" cy="29" r="7" fill="#fff" /><path d="M-8 26l6 5M-7 32l4-7" stroke="#294835" strokeWidth="2" />
+      </g>
+      <path d="M490 30v30m-15-15h30M65 397v22m-11-11h22" stroke="#7d9365" strokeWidth="2" />
     </svg>
-  )
+    <div className="game-note"><span className="note-icon">⚽</span><div><strong>Your next game starts here.</strong><span>A familiar sport. A few new friends.</span></div><span className="note-arrow">↗</span></div>
+    <div className="floating-label"><span className="live-dot" /> Everyone’s welcome</div>
+  </div>
 }
-
-function IconBarChart() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 20V10M12 20V4M20 20v-7" />
-      <path d="M2 20h20" />
-    </svg>
-  )
-}
-
-function IconTrending() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 17l6-6 4 4 8-8" />
-      <path d="M15 7h6v6" />
-    </svg>
-  )
-}
-
-function IconFilm() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M9 4v16M15 4v16M3 9h6M15 9h6M3 15h6M15 15h6" />
-    </svg>
-  )
-}
-
-function IconLayers() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3l9 5-9 5-9-5 9-5z" />
-      <path d="M3 13l9 5 9-5" />
-    </svg>
-  )
-}
-
-function IconPulse() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12h4l2-7 4 14 3-10 2 3h5" />
-    </svg>
-  )
-}
-
-function CricketBall({ className = '' }) {
-  return (
-    <div className={`ball ${className}`}>
-      <svg viewBox="0 0 200 200" className="ball-seam">
-        <ellipse cx="100" cy="100" rx="86" ry="40" transform="rotate(28 100 100)" />
-        <ellipse cx="100" cy="100" rx="86" ry="40" transform="rotate(-28 100 100)" />
-      </svg>
-      <div className="ball-shine" />
-    </div>
-  )
-}
-
-function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  return (
-    <header className={`navbar ${scrolled ? 'is-scrolled' : ''}`}>
-      <div className="navbar-inner">
-        <a className="brand" href="#top">
-          <CricketBall className="brand-ball" />
-          <span className="brand-name">
-            LETICO<span className="brand-dot">.</span>
-          </span>
-        </a>
-
-        <nav className="nav-links">
-          {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href}>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="nav-actions">
-          <button type="button" className="btn btn-ghost">
-            Log In
-          </button>
-          <button type="button" className="btn btn-primary">
-            Sign Up
-          </button>
-        </div>
-      </div>
-    </header>
-  )
-}
-
-function Hero() {
-  return (
-    <section className="hero" id="top">
-      <div className="hero-bg" aria-hidden="true">
-        <div className="grid-overlay" />
-        <div className="glow-blob" />
-        <div className="scanline" />
-      </div>
-
-      <div className="hero-inner">
-        <Reveal className="hero-copy">
-          <span className="eyebrow">
-            <span className="eyebrow-dot" />
-            NOW SCOUTING &middot; UNITED STATES CRICKET
-          </span>
-          <h1>
-            The Scouting &amp; Analytics
-            <br />
-            Layer for <span className="text-accent">US Cricket</span>.
-          </h1>
-          <p className="hero-sub">
-            Letico turns raw match footage and ball-by-ball data into scouting
-            grades, performance trends, and predictive insight &mdash; built
-            for coaches, scouts, and franchises moving fast.
-          </p>
-          <div className="hero-actions">
-            <button type="button" className="btn btn-primary btn-lg">
-              Sign Up Free
-            </button>
-            <a className="btn btn-ghost btn-lg" href="#features">
-              See the Platform
-            </a>
-          </div>
-        </Reveal>
-
-        <Reveal className="hero-visual" delay={150}>
-          <div className="viewfinder" aria-hidden="true">
-            <span className="vf-corner vf-tl" />
-            <span className="vf-corner vf-tr" />
-            <span className="vf-corner vf-bl" />
-            <span className="vf-corner vf-br" />
-          </div>
-          <div className="radar-ring ring-1" />
-          <div className="radar-ring ring-2" />
-          <div className="radar-ring ring-3" />
-          <CricketBall className="hero-ball" />
-
-          <div className="data-chip chip-1">
-            <span className="chip-label">STRIKE RATE</span>
-            <span className="chip-value">142.8</span>
-          </div>
-          <div className="data-chip chip-2">
-            <span className="chip-label">SCOUT GRADE</span>
-            <span className="chip-value">A+</span>
-          </div>
-          <div className="data-chip chip-3">
-            <span className="chip-label">ECONOMY</span>
-            <span className="chip-value">4.91</span>
-          </div>
-        </Reveal>
-      </div>
-
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
-            <span className="ticker-item" key={`${item}-${i}`}>
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Stats() {
-  return (
-    <section className="stats" id="stats">
-      <div className="section-inner">
-        <div className="stats-grid">
-          {STATS.map((stat, i) => (
-            <Reveal key={stat.label} delay={i * 100}>
-              <StatCounter {...stat} />
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Features() {
-  return (
-    <section className="features" id="features">
-      <div className="section-inner">
-        <Reveal className="section-head">
-          <span className="eyebrow eyebrow-static">PLATFORM</span>
-          <h2 className="section-title">
-            Everything you need to find, track, and build a winning roster.
-          </h2>
-        </Reveal>
-
-        <div className="features-grid" id="platform">
-          {FEATURES.map((feature, i) => {
-            const Icon = feature.icon
-            return (
-              <Reveal key={feature.title} delay={(i % 3) * 90}>
-                <div className="feature-card">
-                  <div className="feature-icon">
-                    <Icon />
-                  </div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.desc}</p>
-                </div>
-              </Reveal>
-            )
-          })}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function CtaBanner() {
-  return (
-    <section className="cta" id="about">
-      <div className="section-inner">
-        <Reveal className="cta-panel">
-          <div className="cta-copy">
-            <h2 className="section-title">Ready to scout your next signing?</h2>
-            <p>
-              Join the teams already using Letico to find and develop talent
-              across the US cricket pipeline.
-            </p>
-          </div>
-          <div className="cta-actions">
-            <button type="button" className="btn btn-primary btn-lg">
-              Sign Up Free
-            </button>
-            <button type="button" className="btn btn-ghost btn-lg">
-              Log In
-            </button>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
-function Footer() {
-  return (
-    <footer className="footer">
-      <div className="section-inner footer-inner">
-        <a className="brand" href="#top">
-          <CricketBall className="brand-ball" />
-          <span className="brand-name">
-            LETICO<span className="brand-dot">.</span>
-          </span>
-        </a>
-        <p className="footer-tagline">
-          The scouting &amp; analytics layer for US cricket.
-        </p>
-        <p className="footer-copy">
-          &copy; {new Date().getFullYear()} Letico. All rights reserved.
-        </p>
-      </div>
-    </footer>
-  )
-}
-
 function App() {
-  return (
-    <>
-      <Navbar />
-      <main>
-        <Hero />
-        <Stats />
-        <Features />
-        <CtaBanner />
-      </main>
-      <Footer />
-    </>
-  )
+  const [selected, setSelected] = useState('Football')
+  const [mode, setMode] = useState('signup')
+  const [submitted, setSubmitted] = useState(false)
+  const dialog = useRef(null)
+  const sport = sports.find(item => item.name === selected)
+  function openAuth(nextMode) { setMode(nextMode); setSubmitted(false); dialog.current.showModal() }
+  return <>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <header className="header" id="top"><div className="container nav"><Brand /><nav aria-label="Main navigation"><a href="#explore">Explore sports</a><a href="#community">Find your team</a><a href="#how-it-works">How it works</a></nav><div className="nav-actions"><button className="button text-button" onClick={() => openAuth('login')}>Log in</button><button className="button dark small" onClick={() => openAuth('signup')}>Sign up <Arrow /></button></div></div></header>
+    <main id="main">
+      <section className="hero container"><div className="hero-copy"><div className="eyebrow"><span className="tiny-star">✳</span> MORE THAN A GAME</div><h1>Your sport.<br />Your people.<br /><span>Your neighborhood.</span></h1><p>Find your next game and the people to play it with. Connect with local players, join a team, and make more time for the sports you love.</p><div className="hero-actions"><a className="button dark" href="#explore">Find your game <Arrow /></a><a className="plain-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a></div><div className="hero-footnote"><span className="mini-balls" aria-hidden="true">⚽ 🏀 🎾</span><span>Every sport. Every level. Everyone.</span></div></div><Court /></section>
+      <div className="values-strip"><div className="container"><span>Less scrolling. <strong>More playing.</strong></span><span>Pick-up games <i>✳</i> Local teams <i>✳</i> Friendly competition <i>✳</i> New connections</span></div></div>
+      <section className="container explore section" id="explore"><div className="section-top"><div><div className="eyebrow">FIND YOUR KIND OF PLAY</div><h2>What’s your game?</h2></div><p>Stick with your favorite. Try something new.<br />There’s always room for one more.</p></div><div className="sports-grid" aria-label="Choose a sport">{sports.map(item => <button key={item.name} className={`sport-button ${selected === item.name ? 'selected' : ''}`} aria-pressed={selected === item.name} onClick={() => setSelected(item.name)}><span className="sport-icon" aria-hidden="true">{item.icon}</span><span>{item.name}</span><span className="sport-arrow" aria-hidden="true">↗</span></button>)}</div>
+      <div className="community-panel" id="community"><div className={`team-art ${sport.color}`} aria-hidden="true"><span className="art-orbit" /><span className="art-sport">{sport.icon}</span><span className="art-caption">MEET. PLAY. REPEAT.</span></div><div className="team-copy" aria-live="polite"><span className="eyebrow">A TASTE OF YOUR NEXT TEAM · DEMO</span><h3>{sport.team}</h3><p>{sport.format}. A little friendly competition and a good reason to get out there.</p><div className="team-tags"><span>◷ {sport.time}</span><span>All levels welcome</span></div></div><button className="button outline" onClick={() => openAuth('signup')}>Find my team <Arrow /></button></div></section>
+      <section className="how-section" id="how-it-works"><div className="container section"><div className="section-top"><div><div className="eyebrow">FROM “SOMETIME” TO GAME TIME</div><h2>Less organizing.<br />More showing up.</h2></div><p>Your next teammate might be just around<br />the corner. Here’s how to get connected.</p></div><div className="steps">{[['01','Find your people','Discover sports and players in your area who love the game as much as you do.'],['02','Make it a team','Join a local crew or bring your own. Find the right fit for your schedule and skill level.'],['03','Get out and play','Set up a friendly match, take on another team, and turn a good game into a weekly thing.']].map(([number,title,body])=><article className="step" key={number}><span className="step-number">{number} <span aria-hidden="true">↗</span></span><h3>{title}</h3><p>{body}</p></article>)}</div></div></section>
+      <section className="container closing"><div className="closing-mark" aria-hidden="true">✳</div><div><h2>Good things happen<br />when we play together.</h2><p>Your next game. Your new team. It starts with hello.</p></div><button className="button dark" onClick={() => openAuth('signup')}>Join Letico <Arrow /></button></section>
+    </main>
+    <footer className="container footer"><Brand /><span>Find your people. Play your game.</span><small>© {new Date().getFullYear()} Letico</small></footer>
+    <dialog ref={dialog} className="auth-dialog" onClick={event => { if (event.target === dialog.current) dialog.current.close() }}><button className="close-button" aria-label="Close" onClick={() => dialog.current.close()}>×</button><div className="eyebrow">WELCOME TO LETICO</div><h2>{mode === 'signup' ? 'Find your people.' : 'Welcome back.'}</h2><p className="auth-intro">{mode === 'signup' ? 'Your next chapter starts on the court.' : 'More good games are ahead.'}</p><p className="preview-notice">Account access is coming soon. This is a preview of the {mode === 'signup' ? 'sign-up' : 'login'} experience.</p><form onSubmit={event => { event.preventDefault(); setSubmitted(true) }}>{mode === 'signup' && <label>Your name<input name="name" autoComplete="name" required placeholder="Alex Morgan" /></label>}<label>Email address<input type="email" name="email" autoComplete="email" required placeholder="you@example.com" /></label><label>Password<input type="password" name="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required placeholder="At least 8 characters" /></label><button className="button dark" type="submit">{mode === 'signup' ? 'Sign up' : 'Log in'} <Arrow /></button>{submitted && <p role="status" className="form-status">Account services aren’t connected yet. No information has been saved or sent.</p>}</form><button className="auth-switch" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setSubmitted(false) }}>{mode === 'signup' ? 'Already have an account? Log in' : 'New to Letico? Sign up'}</button></dialog>
+  </>
 }
-
 export default App
